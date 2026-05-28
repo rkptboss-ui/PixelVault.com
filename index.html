@@ -1,0 +1,1723 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelVault — Premium Stock Photography Marketplace</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter', 'sans-serif'] },
+      colors: {
+        brand: { 50:'#f0f4ff',100:'#dbe4ff',200:'#bac8ff',300:'#91a7ff',400:'#748ffc',500:'#5c7cfa',600:'#4c6ef5',700:'#4263eb',800:'#3b5bdb',900:'#364fc7' },
+        accent: { 400:'#ff6b6b',500:'#fa5252',600:'#f03e3e' }
+      }
+    }
+  }
+}
+</script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',sans-serif; background:#0a0a0f; color:#e2e8f0; overflow-x:hidden; }
+::-webkit-scrollbar { width:8px; }
+::-webkit-scrollbar-track { background:#1a1a2e; }
+::-webkit-scrollbar-thumb { background:#4c6ef5; border-radius:4px; }
+.glass { background:rgba(255,255,255,0.05); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.08); }
+.glass-light { background:rgba(255,255,255,0.03); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.05); }
+.gradient-text { background:linear-gradient(135deg,#748ffc,#da77f2,#ff6b6b); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.gradient-border { position:relative; border:none !important; }
+.gradient-border::before { content:''; position:absolute; inset:0; border-radius:inherit; padding:1px; background:linear-gradient(135deg,#4c6ef5,#da77f2,#ff6b6b); -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0); mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+.hero-gradient { background:radial-gradient(ellipse at 30% 20%,rgba(76,110,245,0.15) 0%,transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(218,119,242,0.1) 0%,transparent 50%),radial-gradient(ellipse at 50% 50%,rgba(255,107,107,0.05) 0%,transparent 70%); }
+.masonry { columns:4; column-gap:16px; }
+.masonry-item { break-inside:avoid; margin-bottom:16px; border-radius:12px; overflow:hidden; position:relative; }
+@media(max-width:1280px){ .masonry{columns:3;} }
+@media(max-width:768px){ .masonry{columns:2;} }
+@media(max-width:480px){ .masonry{columns:1;} }
+.masonry-item:hover .overlay { opacity:1; }
+.masonry-item:hover img { transform:scale(1.05); }
+.overlay { opacity:0; transition:all 0.4s ease; }
+@keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+@keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(76,110,245,0.3);} 50%{box-shadow:0 0 40px rgba(76,110,245,0.6);} }
+@keyframes slideUp { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+.animate-slideUp { animation:slideUp 0.6s ease forwards; }
+.animate-fadeIn { animation:fadeIn 0.4s ease forwards; }
+.section-hidden { display:none; }
+.nav-link { position:relative; }
+.nav-link::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:2px; background:linear-gradient(90deg,#4c6ef5,#da77f2); transition:width 0.3s ease; }
+.nav-link:hover::after, .nav-link.active::after { width:100%; }
+input[type="range"] { -webkit-appearance:none; background:transparent; }
+input[type="range"]::-webkit-slider-track { height:4px; background:rgba(255,255,255,0.1); border-radius:2px; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#4c6ef5; margin-top:-6px; cursor:pointer; }
+.tab-active { background:linear-gradient(135deg,#4c6ef5,#5c7cfa) !important; color:white !important; }
+.cart-badge { animation:pulse-glow 2s infinite; }
+.image-card:hover .quick-buy { transform:translateY(0); opacity:1; }
+.quick-buy { transform:translateY(10px); opacity:0; transition:all 0.3s ease; }
+.star-rating { color:#fcc419; }
+.tooltip { visibility:hidden; opacity:0; transition:all 0.2s; }
+.has-tooltip:hover .tooltip { visibility:visible; opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="fixed top-0 left-0 right-0 z-50 glass" id="mainNav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showSection('home')">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/></svg>
+        </div>
+        <span class="text-xl font-bold text-white">Pixel<span class="gradient-text">Vault</span></span>
+      </div>
+      <div class="hidden md:flex items-center gap-6">
+        <a class="nav-link text-sm font-medium text-gray-300 hover:text-white cursor-pointer transition-colors" onclick="showSection('home')">Home</a>
+        <a class="nav-link text-sm font-medium text-gray-300 hover:text-white cursor-pointer transition-colors" onclick="showSection('gallery')">Explore</a>
+        <a class="nav-link text-sm font-medium text-gray-300 hover:text-white cursor-pointer transition-colors" onclick="showSection('pricing')">Pricing</a>
+        <a class="nav-link text-sm font-medium text-gray-300 hover:text-white cursor-pointer transition-colors" onclick="showSection('subscriptions')">Subscriptions</a>
+        <a class="nav-link text-sm font-medium text-gray-300 hover:text-white cursor-pointer transition-colors" onclick="showSection('upload')">Sell</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="showSection('cart')" class="relative p-2 text-gray-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+          <span class="cart-badge absolute -top-1 -right-1 w-4 h-4 bg-accent-500 rounded-full text-white text-[10px] font-bold flex items-center justify-center" id="cartCount">2</span>
+        </button>
+        <button onclick="showSection('admin')" class="hidden sm:flex p-2 text-gray-400 hover:text-white transition-colors" title="Admin Dashboard">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+        <button class="hidden sm:block px-4 py-2 bg-gradient-to-r from-brand-600 to-brand-500 text-white text-sm font-medium rounded-lg hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-500/25">
+          Sign In
+        </button>
+        <button class="md:hidden p-2 text-gray-400" onclick="toggleMobileMenu()">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="hidden md:hidden glass border-t border-white/5">
+    <div class="px-4 py-3 space-y-2">
+      <a class="block px-3 py-2 text-sm text-gray-300 hover:text-white rounded-lg hover:bg-white/5 cursor-pointer" onclick="showSection('home');toggleMobileMenu()">Home</a>
+      <a class="block px-3 py-2 text-sm text-gray-300 hover:text-white rounded-lg hover:bg-white/5 cursor-pointer" onclick="showSection('gallery');toggleMobileMenu()">Explore</a>
+      <a class="block px-3 py-2 text-sm text-gray-300 hover:text-white rounded-lg hover:bg-white/5 cursor-pointer" onclick="showSection('pricing');toggleMobileMenu()">Pricing</a>
+      <a class="block px-3 py-2 text-sm text-gray-300 hover:text-white rounded-lg hover:bg-white/5 cursor-pointer" onclick="showSection('subscriptions');toggleMobileMenu()">Subscriptions</a>
+      <a class="block px-3 py-2 text-sm text-gray-300 hover:text-white rounded-lg hover:bg-white/5 cursor-pointer" onclick="showSection('upload');toggleMobileMenu()">Sell</a>
+      <a class="block px-3 py-2 text-sm text-gray-300 hover:text-white rounded-lg hover:bg-white/5 cursor-pointer" onclick="showSection('cart');toggleMobileMenu()">Cart</a>
+      <a class="block px-3 py-2 text-sm text-gray-300 hover:text-white rounded-lg hover:bg-white/5 cursor-pointer" onclick="showSection('admin');toggleMobileMenu()">Admin</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HOME SECTION ============ -->
+<div id="section-home" class="section">
+  <!-- Hero -->
+  <section class="relative min-h-screen flex items-center hero-gradient pt-16">
+    <div class="absolute inset-0 overflow-hidden">
+      <div class="absolute top-20 left-10 w-72 h-72 bg-brand-600/10 rounded-full blur-3xl" style="animation:float 6s ease-in-out infinite"></div>
+      <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" style="animation:float 8s ease-in-out infinite 2s"></div>
+    </div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+      <div class="animate-slideUp">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs font-medium text-brand-300 mb-6">
+          <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+          Over 2 Million Premium Images
+        </span>
+        <h1 class="text-4xl sm:text-5xl md:text-7xl font-black text-white leading-tight mb-6">
+          Find the Perfect<br><span class="gradient-text">Visual Story</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-10">
+          Discover millions of high-resolution photos, vectors, and illustrations from world-class photographers. License instantly, download immediately.
+        </p>
+      </div>
+      <!-- Search Bar -->
+      <div class="max-w-3xl mx-auto animate-slideUp" style="animation-delay:0.2s">
+        <div class="relative glass rounded-2xl p-2 shadow-2xl shadow-brand-500/10">
+          <div class="flex items-center">
+            <div class="flex-1 flex items-center gap-3 px-4">
+              <svg class="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="text" placeholder="Search photos, vectors, illustrations..." class="w-full bg-transparent text-white placeholder-gray-500 text-lg py-3 outline-none" id="heroSearch">
+            </div>
+            <button onclick="showSection('gallery')" class="px-8 py-3 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-semibold rounded-xl hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-500/30 whitespace-nowrap">
+              Search
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+          <span class="text-xs text-gray-500">Trending:</span>
+          <button class="text-xs px-3 py-1 rounded-full glass text-gray-400 hover:text-white transition-colors" onclick="searchFor('nature')">Nature</button>
+          <button class="text-xs px-3 py-1 rounded-full glass text-gray-400 hover:text-white transition-colors" onclick="searchFor('business')">Business</button>
+          <button class="text-xs px-3 py-1 rounded-full glass text-gray-400 hover:text-white transition-colors" onclick="searchFor('technology')">Technology</button>
+          <button class="text-xs px-3 py-1 rounded-full glass text-gray-400 hover:text-white transition-colors" onclick="searchFor('food')">Food</button>
+          <button class="text-xs px-3 py-1 rounded-full glass text-gray-400 hover:text-white transition-colors" onclick="searchFor('travel')">Travel</button>
+        </div>
+      </div>
+      <!-- Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto mt-16 animate-slideUp" style="animation-delay:0.4s">
+        <div class="text-center">
+          <div class="text-2xl md:text-3xl font-bold text-white">2M+</div>
+          <div class="text-sm text-gray-500">Images</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl md:text-3xl font-bold text-white">50K+</div>
+          <div class="text-sm text-gray-500">Contributors</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl md:text-3xl font-bold text-white">10M+</div>
+          <div class="text-sm text-gray-500">Downloads</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl md:text-3xl font-bold text-white">99%</div>
+          <div class="text-sm text-gray-500">Satisfaction</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Collections -->
+  <section class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="flex items-center justify-between mb-10">
+      <div>
+        <h2 class="text-3xl font-bold text-white mb-2">Featured Collections</h2>
+        <p class="text-gray-400">Curated collections from our top photographers</p>
+      </div>
+      <button onclick="showSection('gallery')" class="hidden sm:flex items-center gap-2 text-brand-400 hover:text-brand-300 text-sm font-medium transition-colors">
+        View All
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="group relative h-64 rounded-2xl overflow-hidden cursor-pointer" onclick="showSection('gallery')">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+        <div class="absolute bottom-4 left-4 right-4">
+          <h3 class="text-white font-bold text-lg">Mountains & Landscapes</h3>
+          <p class="text-gray-300 text-sm">12,450 images</p>
+        </div>
+      </div>
+      <div class="group relative h-64 rounded-2xl overflow-hidden cursor-pointer" onclick="showSection('gallery')">
+        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=600" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+        <div class="absolute bottom-4 left-4 right-4">
+          <h3 class="text-white font-bold text-lg">Urban & Architecture</h3>
+          <p class="text-gray-300 text-sm">8,920 images</p>
+        </div>
+      </div>
+      <div class="group relative h-64 rounded-2xl overflow-hidden cursor-pointer" onclick="showSection('gallery')">
+        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+        <div class="absolute bottom-4 left-4 right-4">
+          <h3 class="text-white font-bold text-lg">Technology & Future</h3>
+          <p class="text-gray-300 text-sm">6,340 images</p>
+        </div>
+      </div>
+      <div class="group relative h-64 rounded-2xl overflow-hidden cursor-pointer" onclick="showSection('gallery')">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+        <div class="absolute bottom-4 left-4 right-4">
+          <h3 class="text-white font-bold text-lg">Food & Culinary</h3>
+          <p class="text-gray-300 text-sm">15,800 images</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Images -->
+  <section class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="flex items-center justify-between mb-10">
+      <div>
+        <h2 class="text-3xl font-bold text-white mb-2">Trending Now</h2>
+        <p class="text-gray-400">Most downloaded images this week</p>
+      </div>
+      <button onclick="showSection('gallery')" class="text-brand-400 hover:text-brand-300 text-sm font-medium transition-colors">
+        See more →
+      </button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="trendingGrid"></div>
+  </section>
+
+  <!-- Photographer Spotlight -->
+  <section class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-white mb-2">Photographer Spotlight</h2>
+      <p class="text-gray-400">Meet our most talented contributors</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass rounded-2xl p-6 hover:border-brand-500/30 transition-all cursor-pointer" onclick="showSection('profile')">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center text-white font-bold text-xl">EK</div>
+          <div>
+            <h3 class="text-white font-bold">Elena Kowalski</h3>
+            <p class="text-gray-400 text-sm">Landscape & Nature</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4 text-center">
+          <div><div class="text-white font-bold">1,247</div><div class="text-xs text-gray-500">Images</div></div>
+          <div><div class="text-white font-bold">89K</div><div class="text-xs text-gray-500">Downloads</div></div>
+          <div><div class="text-white font-bold">12.4K</div><div class="text-xs text-gray-500">Followers</div></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="h-20 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200" class="w-full h-full object-cover" alt=""></div>
+          <div class="h-20 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=200" class="w-full h-full object-cover" alt=""></div>
+          <div class="h-20 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200" class="w-full h-full object-cover" alt=""></div>
+        </div>
+      </div>
+      <div class="glass rounded-2xl p-6 hover:border-purple-500/30 transition-all cursor-pointer" onclick="showSection('profile')">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-xl">MC</div>
+          <div>
+            <h3 class="text-white font-bold">Marcus Chen</h3>
+            <p class="text-gray-400 text-sm">Urban & Street</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4 text-center">
+          <div><div class="text-white font-bold">2,031</div><div class="text-xs text-gray-500">Images</div></div>
+          <div><div class="text-white font-bold">156K</div><div class="text-xs text-gray-500">Downloads</div></div>
+          <div><div class="text-white font-bold">23.1K</div><div class="text-xs text-gray-500">Followers</div></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="h-20 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=200" class="w-full h-full object-cover" alt=""></div>
+          <div class="h-20 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=200" class="w-full h-full object-cover" alt=""></div>
+          <div class="h-20 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=200" class="w-full h-full object-cover" alt=""></div>
+        </div>
+      </div>
+      <div class="glass rounded-2xl p-6 hover:border-pink-500/30 transition-all cursor-pointer" onclick="showSection('profile')">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-pink-500 to-accent-500 flex items-center justify-center text-white font-bold text-xl">SR</div>
+          <div>
+            <h3 class="text-white font-bold">Sofia Rivera</h3>
+            <p class="text-gray-400 text-sm">Food & Lifestyle</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4 text-center">
+          <div><div class="text-white font-bold">876</div><div class="text-xs text-gray-500">Images</div></div>
+          <div><div class="text-white font-bold">67K</div><div class="text-xs text-gray-500">Downloads</div></div>
+          <div><div class="text-white font-bold">9.8K</div><div class="text-xs text-gray-500">Followers</div></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="h-20 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=200" class="w-full h-full object-cover" alt=""></div>
+          <div class="h-20 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200" class="w-full h-full object-cover" alt=""></div>
+          <div class="h-20 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200" class="w-full h-full object-cover" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="relative rounded-3xl overflow-hidden" style="background:linear-gradient(135deg,rgba(76,110,245,0.2),rgba(218,119,242,0.2),rgba(255,107,107,0.1));">
+      <div class="absolute inset-0 opacity-20" style="background-image:url('https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=1200');background-size:cover;background-position:center;"></div>
+      <div class="relative px-8 py-16 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Start Selling Your Photos Today</h2>
+        <p class="text-gray-300 max-w-xl mx-auto mb-8">Join 50,000+ photographers earning passive income. Upload your first image in minutes.</p>
+        <button onclick="showSection('upload')" class="px-8 py-3 bg-white text-gray-900 font-bold rounded-xl hover:bg-gray-100 transition-all shadow-xl">
+          Become a Contributor →
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ GALLERY SECTION ============ -->
+<div id="section-gallery" class="section section-hidden pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <!-- Search & Filter Bar -->
+  <div class="glass rounded-2xl p-4 mb-8">
+    <div class="flex flex-col md:flex-row items-stretch md:items-center gap-4">
+      <div class="flex-1 flex items-center gap-3 px-4 bg-white/5 rounded-xl">
+        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" placeholder="Search images..." class="w-full bg-transparent text-white placeholder-gray-500 py-3 outline-none" id="gallerySearch">
+      </div>
+      <button onclick="showSection('search')" class="flex items-center justify-center gap-2 px-6 py-3 glass rounded-xl text-gray-300 hover:text-white hover:bg-white/10 transition-all text-sm font-medium">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+        Filters
+      </button>
+    </div>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <button class="tab-active px-4 py-1.5 rounded-full text-xs font-medium transition-all">All</button>
+      <button class="px-4 py-1.5 rounded-full text-xs font-medium glass text-gray-400 hover:text-white transition-all">Photos</button>
+      <button class="px-4 py-1.5 rounded-full text-xs font-medium glass text-gray-400 hover:text-white transition-all">Vectors</button>
+      <button class="px-4 py-1.5 rounded-full text-xs font-medium glass text-gray-400 hover:text-white transition-all">Illustrations</button>
+      <button class="px-4 py-1.5 rounded-full text-xs font-medium glass text-gray-400 hover:text-white transition-all">Free</button>
+    </div>
+  </div>
+  <!-- Results Info -->
+  <div class="flex items-center justify-between mb-6">
+    <p class="text-gray-400 text-sm">Showing <span class="text-white font-medium">1,247</span> results</p>
+    <select class="bg-white/5 text-gray-400 text-sm rounded-lg px-3 py-2 border border-white/10 outline-none">
+      <option>Most Popular</option>
+      <option>Newest</option>
+      <option>Price: Low to High</option>
+      <option>Price: High to Low</option>
+    </select>
+  </div>
+  <!-- Masonry Grid -->
+  <div class="masonry" id="galleryGrid"></div>
+</div>
+
+<!-- ============ IMAGE DETAIL SECTION ============ -->
+<div id="section-detail" class="section section-hidden pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+    <!-- Image Preview -->
+    <div class="lg:col-span-3">
+      <div class="glass rounded-2xl overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200" class="w-full" alt="" id="detailImage">
+      </div>
+      <div class="flex gap-2 mt-4 overflow-x-auto pb-2">
+        <button class="w-20 h-16 rounded-lg overflow-hidden border-2 border-brand-500 flex-shrink-0"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200" class="w-full h-full object-cover" alt=""></button>
+        <button class="w-20 h-16 rounded-lg overflow-hidden border-2 border-transparent hover:border-white/20 flex-shrink-0"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=200" class="w-full h-full object-cover" alt=""></button>
+        <button class="w-20 h-16 rounded-lg overflow-hidden border-2 border-transparent hover:border-white/20 flex-shrink-0"><img src="https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?w=200" class="w-full h-full object-cover" alt=""></button>
+        <button class="w-20 h-16 rounded-lg overflow-hidden border-2 border-transparent hover:border-white/20 flex-shrink-0"><img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=200" class="w-full h-full object-cover" alt=""></button>
+      </div>
+    </div>
+    <!-- Details & Licensing -->
+    <div class="lg:col-span-2 space-y-6">
+      <div>
+        <div class="flex items-start justify-between mb-3">
+          <h1 class="text-2xl font-bold text-white">Majestic Mountain Sunrise</h1>
+          <button class="p-2 text-gray-400 hover:text-accent-500 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+        </div>
+        <p class="text-gray-400 text-sm">By Elena Kowalski · 56,789 downloads</p>
+        <div class="flex gap-2 mt-3">
+          <span class="px-2 py-1 rounded bg-brand-500/10 text-brand-300 text-xs">nature</span>
+          <span class="px-2 py-1 rounded bg-brand-500/10 text-brand-300 text-xs">mountains</span>
+          <span class="px-2 py-1 rounded bg-brand-500/10 text-brand-300 text-xs">sunrise</span>
+          <span class="px-2 py-1 rounded bg-brand-500/10 text-brand-300 text-xs">landscape</span>
+        </div>
+      </div>
+      <!-- Licensing Options -->
+      <div class="space-y-3">
+        <h3 class="text-white font-semibold">Choose License</h3>
+        <label class="block glass rounded-xl p-4 cursor-pointer hover:border-brand-500/30 transition-all has-checked:border-brand-500/50" style="border:2px solid transparent;">
+          <input type="radio" name="license" value="personal" class="hidden" checked onchange="updatePrice(29)">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 rounded-full border-2 border-brand-500 flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-brand-500"></div></div>
+              <div>
+                <div class="text-white font-medium">Personal License</div>
+                <div class="text-gray-500 text-xs">Web, social media, personal projects</div>
+              </div>
+            </div>
+            <div class="text-white font-bold">$29</div>
+          </div>
+        </label>
+        <label class="block glass rounded-xl p-4 cursor-pointer hover:border-brand-500/30 transition-all" style="border:2px solid transparent;">
+          <input type="radio" name="license" value="commercial" class="hidden" onchange="updatePrice(79)">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 rounded-full border-2 border-gray-500 flex items-center justify-center"></div>
+              <div>
+                <div class="text-white font-medium">Commercial License</div>
+                <div class="text-gray-500 text-xs">Marketing, ads, product packaging</div>
+              </div>
+            </div>
+            <div class="text-white font-bold">$79</div>
+          </div>
+        </label>
+        <label class="block glass rounded-xl p-4 cursor-pointer hover:border-brand-500/30 transition-all" style="border:2px solid transparent;">
+          <input type="radio" name="license" value="extended" class="hidden" onchange="updatePrice(199)">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 rounded-full border-2 border-gray-500 flex items-center justify-center"></div>
+              <div>
+                <div class="text-white font-medium">Extended License</div>
+                <div class="text-gray-500 text-xs">Print, merchandise, unlimited use</div>
+              </div>
+            </div>
+            <div class="text-white font-bold">$199</div>
+          </div>
+        </label>
+      </div>
+      <button onclick="addToCart()" class="w-full py-4 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-bold rounded-xl hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-500/30 text-lg">
+        Add to Cart — $<span id="detailPrice">29</span>
+      </button>
+      <div class="glass rounded-xl p-4">
+        <h4 class="text-white font-medium mb-3">Image Details</h4>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div><span class="text-gray-500">Resolution:</span> <span class="text-white">6000 × 4000</span></div>
+          <div><span class="text-gray-500">Size:</span> <span class="text-white">24.3 MB</span></div>
+          <div><span class="text-gray-500">Format:</span> <span class="text-white">JPEG</span></div>
+          <div><span class="text-gray-500">Color:</span> <span class="text-white">RGB</span></div>
+          <div><span class="text-gray-500">Uploaded:</span> <span class="text-white">Mar 15, 2024</span></div>
+          <div><span class="text-gray-500">ID:</span> <span class="text-white">PV-2837465</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Similar Images -->
+  <div class="mt-16">
+    <h2 class="text-2xl font-bold text-white mb-6">Similar Images</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4" id="similarImages"></div>
+  </div>
+</div>
+
+<!-- ============ PHOTOGRAPHER PROFILE SECTION ============ -->
+<div id="section-profile" class="section section-hidden pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <!-- Profile Header -->
+  <div class="glass rounded-3xl p-8 mb-8">
+    <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+      <div class="w-28 h-28 rounded-full bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center text-white font-black text-3xl flex-shrink-0">EK</div>
+      <div class="text-center md:text-left flex-1">
+        <h1 class="text-3xl font-bold text-white mb-1">Elena Kowalski</h1>
+        <p class="text-gray-400 mb-4">Landscape & Nature Photography · Portland, OR</p>
+        <p class="text-gray-300 max-w-2xl mb-6">Award-winning landscape photographer with a passion for capturing the raw beauty of untouched wilderness. My work has been featured in National Geographic, Outdoor Photographer, and various international exhibitions.</p>
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 mb-6">
+          <div class="text-center px-4"><div class="text-xl font-bold text-white">1,247</div><div class="text-xs text-gray-500">Images</div></div>
+          <div class="text-center px-4"><div class="text-xl font-bold text-white">89,432</div><div class="text-xs text-gray-500">Downloads</div></div>
+          <div class="text-center px-4"><div class="text-xl font-bold text-white">12.4K</div><div class="text-xs text-gray-500">Followers</div></div>
+          <div class="text-center px-4"><div class="text-xl font-bold text-white star-rating">4.9</div><div class="text-xs text-gray-500">Rating</div></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+          <button class="px-6 py-2.5 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-semibold rounded-xl hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-500/25">
+            <span id="followBtn">Follow</span>
+          </button>
+          <button onclick="showSection('home')" class="px-6 py-2.5 glass text-white font-semibold rounded-xl hover:bg-white/10 transition-all">
+            💼 Hire Me
+          </button>
+          <button class="p-2.5 glass text-gray-400 hover:text-white rounded-xl transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Profile Gallery -->
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-xl font-bold text-white">Portfolio</h2>
+    <div class="flex gap-2">
+      <button class="tab-active px-4 py-1.5 rounded-full text-xs font-medium transition-all">All</button>
+      <button class="px-4 py-1.5 rounded-full text-xs font-medium glass text-gray-400 hover:text-white transition-all">Landscapes</button>
+      <button class="px-4 py-1.5 rounded-full text-xs font-medium glass text-gray-400 hover:text-white transition-all">Forests</button>
+      <button class="px-4 py-1.5 rounded-full text-xs font-medium glass text-gray-400 hover:text-white transition-all">Aerial</button>
+    </div>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="profileGallery"></div>
+</div>
+
+<!-- ============ UPLOAD DASHBOARD SECTION ============ -->
+<div id="section-upload" class="section section-hidden pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Sidebar -->
+    <div class="glass rounded-2xl p-6 h-fit">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm">EK</div>
+        <div>
+          <div class="text-white font-medium text-sm">Elena Kowalski</div>
+          <div class="text-green-400 text-xs">Pro Contributor</div>
+        </div>
+      </div>
+      <nav class="space-y-1">
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-brand-500/10 text-brand-300 text-sm font-medium cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Dashboard
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 text-sm font-medium cursor-pointer transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          My Uploads
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 text-sm font-medium cursor-pointer transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Earnings
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 text-sm font-medium cursor-pointer transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          Profile
+        </a>
+      </nav>
+    </div>
+    <!-- Main Content -->
+    <div class="lg:col-span-3 space-y-6">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="glass rounded-xl p-4">
+          <div class="text-gray-400 text-xs mb-1">Total Earnings</div>
+          <div class="text-2xl font-bold text-white">$12,847</div>
+          <div class="text-green-400 text-xs mt-1">↑ 12.5%</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="text-gray-400 text-xs mb-1">This Month</div>
+          <div class="text-2xl font-bold text-white">$2,341</div>
+          <div class="text-green-400 text-xs mt-1">↑ 8.3%</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="text-gray-400 text-xs mb-1">Total Downloads</div>
+          <div class="text-2xl font-bold text-white">89,432</div>
+          <div class="text-green-400 text-xs mt-1">↑ 23.1%</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="text-gray-400 text-xs mb-1">Active Images</div>
+          <div class="text-2xl font-bold text-white">1,247</div>
+          <div class="text-brand-400 text-xs mt-1">+24 pending</div>
+        </div>
+      </div>
+      <!-- Upload Area -->
+      <div class="glass rounded-2xl p-6">
+        <h3 class="text-white font-bold text-lg mb-4">Upload New Images</h3>
+        <div id="uploadZone" class="border-2 border-dashed border-white/10 rounded-xl p-12 text-center hover:border-brand-500/50 transition-all cursor-pointer" onclick="document.getElementById('fileInput').click()">
+          <svg class="w-12 h-12 text-gray-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          <p class="text-gray-400 mb-2">Drag & drop images here, or click to browse</p>
+          <p class="text-gray-600 text-sm">Supports JPG, PNG, SVG, AI, PSD · Max 50MB per file</p>
+          <input type="file" id="fileInput" class="hidden" multiple accept="image/*" onchange="handleUpload(event)">
+        </div>
+        <!-- Upload Metadata Form -->
+        <div id="uploadForm" class="hidden mt-6 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="text-sm text-gray-400 mb-1 block">Title</label>
+              <input type="text" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white text-sm outline-none focus:border-brand-500 transition-colors" placeholder="Image title">
+            </div>
+            <div>
+              <label class="text-sm text-gray-400 mb-1 block">Category</label>
+              <select class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white text-sm outline-none focus:border-brand-500">
+                <option>Nature & Landscape</option>
+                <option>Urban & Architecture</option>
+                <option>People & Lifestyle</option>
+                <option>Food & Drink</option>
+                <option>Technology</option>
+                <option>Business</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm text-gray-400 mb-1 block">Tags (comma separated)</label>
+              <input type="text" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white text-sm outline-none focus:border-brand-500" placeholder="mountain, sunrise, nature">
+            </div>
+            <div>
+              <label class="text-sm text-gray-400 mb-1 block">Base Price</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">$</span>
+                <input type="number" class="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-4 py-2.5 text-white text-sm outline-none focus:border-brand-500" value="29">
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="text-sm text-gray-400 mb-1 block">Description</label>
+            <textarea class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white text-sm outline-none focus:border-brand-500 h-24 resize-none" placeholder="Describe your image..."></textarea>
+          </div>
+          <button class="px-6 py-3 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-semibold rounded-xl hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-500/25">
+            Upload & Publish
+          </button>
+        </div>
+      </div>
+      <!-- Recent Uploads -->
+      <div class="glass rounded-2xl p-6">
+        <h3 class="text-white font-bold text-lg mb-4">Recent Uploads</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-gray-500 border-b border-white/5">
+                <th class="text-left py-3 font-medium">Image</th>
+                <th class="text-left py-3 font-medium">Title</th>
+                <th class="text-left py-3 font-medium">Status</th>
+                <th class="text-left py-3 font-medium">Downloads</th>
+                <th class="text-left py-3 font-medium">Earnings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-white/5">
+                <td class="py-3"><div class="w-12 h-12 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=100" class="w-full h-full object-cover" alt=""></div></td>
+                <td class="py-3 text-white">Majestic Mountain Sunrise</td>
+                <td class="py-3"><span class="px-2 py-1 rounded-full bg-green-500/10 text-green-400 text-xs">Published</span></td>
+                <td class="py-3 text-gray-300">56,789</td>
+                <td class="py-3 text-white font-medium">$4,523</td>
+              </tr>
+              <tr class="border-b border-white/5">
+                <td class="py-3"><div class="w-12 h-12 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=100" class="w-full h-full object-cover" alt=""></div></td>
+                <td class="py-3 text-white">Foggy Forest Morning</td>
+                <td class="py-3"><span class="px-2 py-1 rounded-full bg-green-500/10 text-green-400 text-xs">Published</span></td>
+                <td class="py-3 text-gray-300">34,567</td>
+                <td class="py-3 text-white font-medium">$2,765</td>
+              </tr>
+              <tr>
+                <td class="py-3"><div class="w-12 h-12 rounded-lg overflow-hidden"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=100" class="w-full h-full object-cover" alt=""></div></td>
+                <td class="py-3 text-white">Emerald Forest Canopy</td>
+                <td class="py-3"><span class="px-2 py-1 rounded-full bg-yellow-500/10 text-yellow-400 text-xs">Review</span></td>
+                <td class="py-3 text-gray-300">—</td>
+                <td class="py-3 text-white font-medium">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PRICING SECTION ============ -->
+<div id="section-pricing" class="section section-hidden pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <div class="text-center mb-12">
+    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Simple, Transparent Pricing</h2>
+    <p class="text-gray-400 max-w-xl mx-auto">Choose the license that fits your needs. No hidden fees, no surprises.</p>
+  </div>
+  <!-- Pricing Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+    <!-- Standard -->
+    <div class="glass rounded-2xl p-8 hover:border-brand-500/30 transition-all">
+      <div class="text-brand-400 font-medium mb-2">Standard</div>
+      <div class="flex items-baseline gap-1 mb-4">
+        <span class="text-4xl font-bold text-white">$29</span>
+        <span class="text-gray-500">/image</span>
+      </div>
+      <p class="text-gray-400 text-sm mb-6">Perfect for personal projects and small businesses.</p>
+      <ul class="space-y-3 mb-8 text-sm">
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Single project use
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Up to 500K impressions
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Digital use only
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Instant download
+        </li>
+      </ul>
+      <button class="w-full py-3 glass text-white font-semibold rounded-xl hover:bg-white/10 transition-all">Get Started</button>
+    </div>
+    <!-- Commercial -->
+    <div class="relative glass rounded-2xl p-8 gradient-border" style="border:2px solid transparent;">
+      <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-brand-500 to-purple-500 rounded-full text-xs font-bold text-white">MOST POPULAR</div>
+      <div class="text-brand-400 font-medium mb-2">Commercial</div>
+      <div class="flex items-baseline gap-1 mb-4">
+        <span class="text-4xl font-bold text-white">$79</span>
+        <span class="text-gray-500">/image</span>
+      </div>
+      <p class="text-gray-400 text-sm mb-6">Ideal for marketing and commercial projects.</p>
+      <ul class="space-y-3 mb-8 text-sm">
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Unlimited projects
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Unlimited impressions
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Digital & print use
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Priority support
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          PSD/AI source files
+        </li>
+      </ul>
+      <button class="w-full py-3 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-semibold rounded-xl hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-500/25">Get Started</button>
+    </div>
+    <!-- Extended -->
+    <div class="glass rounded-2xl p-8 hover:border-brand-500/30 transition-all">
+      <div class="text-purple-400 font-medium mb-2">Extended</div>
+      <div class="flex items-baseline gap-1 mb-4">
+        <span class="text-4xl font-bold text-white">$199</span>
+        <span class="text-gray-500">/image</span>
+      </div>
+      <p class="text-gray-400 text-sm mb-6">Full rights for merchandise and unlimited commercial use.</p>
+      <ul class="space-y-3 mb-8 text-sm">
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Everything in Commercial
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Merchandise & resale
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          No attribution required
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Full exclusivity option
+        </li>
+      </ul>
+      <button class="w-full py-3 glass text-white font-semibold rounded-xl hover:bg-white/10 transition-all">Get Started</button>
+    </div>
+  </div>
+  <!-- Feature Comparison Table -->
+  <div class="glass rounded-2xl overflow-hidden mb-16">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-white/10">
+            <th class="text-left py-4 px-6 text-gray-400 font-medium">Feature</th>
+            <th class="text-center py-4 px-6 text-gray-400 font-medium">Standard</th>
+            <th class="text-center py-4 px-6 text-brand-400 font-medium">Commercial</th>
+            <th class="text-center py-4 px-6 text-purple-400 font-medium">Extended</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-white/5">
+            <td class="py-4 px-6 text-white">Price per image</td>
+            <td class="py-4 px-6 text-center text-gray-300">$29</td>
+            <td class="py-4 px-6 text-center text-gray-300">$79</td>
+            <td class="py-4 px-6 text-center text-gray-300">$199</td>
+          </tr>
+          <tr class="border-b border-white/5">
+            <td class="py-4 px-6 text-white">Project usage</td>
+            <td class="py-4 px-6 text-center text-gray-300">Single</td>
+            <td class="py-4 px-6 text-center text-gray-300">Unlimited</td>
+            <td class="py-4 px-6 text-center text-gray-300">Unlimited</td>
+          </tr>
+          <tr class="border-b border-white/5">
+            <td class="py-4 px-6 text-white">Print use</td>
+            <td class="py-4 px-6 text-center text-gray-500">✗</td>
+            <td class="py-4 px-6 text-center text-green-400">✓</td>
+            <td class="py-4 px-6 text-center text-green-400">✓</td>
+          </tr>
+          <tr class="border-b border-white/5">
+            <td class="py-4 px-6 text-white">Merchandise</td>
+            <td class="py-4 px-6 text-center text-gray-500">✗</td>
+            <td class="py-4 px-6 text-center text-gray-500">✗</td>
+            <td class="py-4 px-6 text-center text-green-400">✓</td>
+          </tr>
+          <tr class="border-b border-white/5">
+            <td class="py-4 px-6 text-white">Source files</td>
+            <td class="py-4 px-6 text-center text-gray-500">✗</td>
+            <td class="py-4 px-6 text-center text-green-400">✓</td>
+            <td class="py-4 px-6 text-center text-green-400">✓</td>
+          </tr>
+          <tr>
+            <td class="py-4 px-6 text-white">Support</td>
+            <td class="py-4 px-6 text-center text-gray-300">Email</td>
+            <td class="py-4 px-6 text-center text-gray-300">Priority</td>
+            <td class="py-4 px-6 text-center text-gray-300">Dedicated</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <!-- FAQ -->
+  <div class="max-w-3xl mx-auto">
+    <h3 class="text-2xl font-bold text-white text-center mb-8">Frequently Asked Questions</h3>
+    <div class="space-y-4">
+      <div class="glass rounded-xl overflow-hidden">
+        <button class="w-full flex items-center justify-between px-6 py-4 text-left" onclick="toggleFaq(this)">
+          <span class="text-white font-medium">Can I use the images for social media?</span>
+          <svg class="w-5 h-5 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="px-6 pb-4 text-gray-400 text-sm hidden">Yes! All licenses include digital use, which covers social media posts, website graphics, email marketing, and more. The Standard license is perfect for most social media needs.</div>
+      </div>
+      <div class="glass rounded-xl overflow-hidden">
+        <button class="w-full flex items-center justify-between px-6 py-4 text-left" onclick="toggleFaq(this)">
+          <span class="text-white font-medium">What's the difference between Commercial and Extended?</span>
+          <svg class="w-5 h-5 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="px-6 pb-4 text-gray-400 text-sm hidden">Commercial covers digital and print use for marketing purposes. Extended adds merchandise rights (mugs, t-shirts, posters for resale) and doesn't require attribution. Extended also includes the option to purchase exclusivity.</div>
+      </div>
+      <div class="glass rounded-xl overflow-hidden">
+        <button class="w-full flex items-center justify-between px-6 py-4 text-left" onclick="toggleFaq(this)">
+          <span class="text-white font-medium">Do I need to credit the photographer?</span>
+          <svg class="w-5 h-5 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="px-6 pb-4 text-gray-400 text-sm hidden">Attribution is appreciated but not required for Commercial and Extended licenses. Standard license requires credit to the photographer. We provide easy-to-copy attribution text with every download.</div>
+      </div>
+      <div class="glass rounded-xl overflow-hidden">
+        <button class="w-full flex items-center justify-between px-6 py-4 text-left" onclick="toggleFaq(this)">
+          <span class="text-white font-medium">What's your refund policy?</span>
+          <svg class="w-5 h-5 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="px-6 pb-4 text-gray-400 text-sm hidden">We offer a 14-day refund policy. If you're not satisfied with your purchase, contact our support team within 14 days for a full refund. Subscription plans can be cancelled anytime.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEARCH & FILTER SECTION ============ -->
+<div id="section-search" class="section section-hidden pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <h2 class="text-2xl font-bold text-white mb-6">Advanced Search & Filters</h2>
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Filters Sidebar -->
+    <div class="glass rounded-2xl p-6 h-fit space-y-6">
+      <!-- Orientation -->
+      <div>
+        <h4 class="text-white font-medium text-sm mb-3">Orientation</h4>
+        <div class="grid grid-cols-3 gap-2">
+          <button class="tab-active px-3 py-2 rounded-lg text-xs font-medium transition-all flex flex-col items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" stroke-width="2"/></svg>
+            All
+          </button>
+          <button class="px-3 py-2 rounded-lg text-xs font-medium glass text-gray-400 hover:text-white transition-all flex flex-col items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" stroke-width="2"/></svg>
+            Landscape
+          </button>
+          <button class="px-3 py-2 rounded-lg text-xs font-medium glass text-gray-400 hover:text-white transition-all flex flex-col items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" stroke-width="2"/></svg>
+            Portrait
+          </button>
+        </div>
+      </div>
+      <!-- Color Palette -->
+      <div>
+        <h4 class="text-white font-medium text-sm mb-3">Color Palette</h4>
+        <div class="flex flex-wrap gap-2">
+          <button class="w-8 h-8 rounded-full bg-red-500 border-2 border-transparent hover:border-white transition-all"></button>
+          <button class="w-8 h-8 rounded-full bg-orange-500 border-2 border-transparent hover:border-white transition-all"></button>
+          <button class="w-8 h-8 rounded-full bg-yellow-500 border-2 border-transparent hover:border-white transition-all"></button>
+          <button class="w-8 h-8 rounded-full bg-green-500 border-2 border-transparent hover:border-white transition-all"></button>
+          <button class="w-8 h-8 rounded-full bg-blue-500 border-2 border-transparent hover:border-white transition-all"></button>
+          <button class="w-8 h-8 rounded-full bg-purple-500 border-2 border-transparent hover:border-white transition-all"></button>
+          <button class="w-8 h-8 rounded-full bg-pink-500 border-2 border-transparent hover:border-white transition-all"></button>
+          <button class="w-8 h-8 rounded-full bg-white border-2 border-transparent hover:border-brand-500 transition-all"></button>
+        </div>
+      </div>
+      <!-- Image Type -->
+      <div>
+        <h4 class="text-white font-medium text-sm mb-3">Image Type</h4>
+        <div class="space-y-2">
+          <label class="flex items-center gap-3 text-sm text-gray-300 cursor-pointer">
+            <input type="checkbox" checked class="w-4 h-4 rounded bg-white/5 border-white/20 text-brand-500 focus:ring-brand-500">
+            Photos
+          </label>
+          <label class="flex items-center gap-3 text-sm text-gray-300 cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 rounded bg-white/5 border-white/20 text-brand-500 focus:ring-brand-500">
+            Vector Illustrations
+          </label>
+          <label class="flex items-center gap-3 text-sm text-gray-300 cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 rounded bg-white/5 border-white/20 text-brand-500 focus:ring-brand-500">
+            Illustrations
+          </label>
+          <label class="flex items-center gap-3 text-sm text-gray-300 cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 rounded bg-white/5 border-white/20 text-brand-500 focus:ring-brand-500">
+            PSD Templates
+          </label>
+        </div>
+      </div>
+      <!-- Resolution -->
+      <div>
+        <h4 class="text-white font-medium text-sm mb-3">Min Resolution</h4>
+        <input type="range" class="w-full" min="0" max="50" value="10">
+        <div class="flex justify-between text-xs text-gray-500 mt-1">
+          <span>Any</span>
+          <span>4K+</span>
+        </div>
+      </div>
+      <!-- Price Range -->
+      <div>
+        <h4 class="text-white font-medium text-sm mb-3">Price Range</h4>
+        <div class="flex gap-3">
+          <input type="number" placeholder="Min" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-brand-500">
+          <input type="number" placeholder="Max" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-brand-500">
+        </div>
+      </div>
+      <button class="w-full py-3 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-semibold rounded-xl hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-500/25">
+        Apply Filters
+      </button>
+      <button class="w-full py-2 text-gray-400 text-sm hover:text-white transition-colors">Clear All</button>
+    </div>
+    <!-- Search Results -->
+    <div class="lg:col-span-3">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="flex-1 flex items-center gap-3 px-4 bg-white/5 rounded-xl border border-white/10">
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" placeholder="Search with filters..." class="w-full bg-transparent text-white placeholder-gray-500 py-3 outline-none">
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-6">
+        <span class="px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 text-xs flex items-center gap-1">
+          Nature × <button class="hover:text-white">×</button>
+        </span>
+        <span class="px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 text-xs flex items-center gap-1">
+          Photos × <button class="hover:text-white">×</button>
+        </span>
+        <span class="px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 text-xs flex items-center gap-1">
+          $10-$100 × <button class="hover:text-white">×</button>
+        </span>
+      </div>
+      <div class="masonry" id="searchResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CART & CHECKOUT SECTION ============ -->
+<div id="section-cart" class="section section-hidden pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <h2 class="text-2xl font-bold text-white mb-8">Shopping Cart</h2>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Cart Items -->
+    <div class="lg:col-span-2 space-y-4" id="cartItems">
+      <div class="glass rounded-xl p-4 flex gap-4">
+        <div class="w-28 h-20 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300" class="w-full h-full object-cover" alt=""></div>
+        <div class="flex-1">
+          <div class="flex items-start justify-between">
+            <div>
+              <h4 class="text-white font-medium">Majestic Mountain Sunrise</h4>
+              <p class="text-gray-500 text-sm">Commercial License</p>
+            </div>
+            <button class="text-gray-500 hover:text-accent-500 transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="flex items-center justify-between mt-4">
+            <select class="bg-white/5 text-gray-400 text-xs rounded-lg px-2 py-1 border border-white/10 outline-none">
+              <option>Commercial - $79</option>
+              <option>Personal - $29</option>
+              <option>Extended - $199</option>
+            </select>
+            <span class="text-white font-bold">$79</span>
+          </div>
+        </div>
+      </div>
+      <div class="glass rounded-xl p-4 flex gap-4">
+        <div class="w-28 h-20 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=300" class="w-full h-full object-cover" alt=""></div>
+        <div class="flex-1">
+          <div class="flex items-start justify-between">
+            <div>
+              <h4 class="text-white font-medium">City Night Lights</h4>
+              <p class="text-gray-500 text-sm">Personal License</p>
+            </div>
+            <button class="text-gray-500 hover:text-accent-500 transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="flex items-center justify-between mt-4">
+            <select class="bg-white/5 text-gray-400 text-xs rounded-lg px-2 py-1 border border-white/10 outline-none">
+              <option>Personal - $29</option>
+              <option>Commercial - $79</option>
+              <option>Extended - $199</option>
+            </select>
+            <span class="text-white font-bold">$29</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Order Summary -->
+    <div class="glass rounded-2xl p-6 h-fit sticky top-24">
+      <h3 class="text-white font-bold text-lg mb-4">Order Summary</h3>
+      <div class="space-y-3 mb-6 text-sm">
+        <div class="flex justify-between text-gray-400">
+          <span>2 items</span>
+          <span>$108</span>
+        </div>
+        <div class="flex justify-between text-gray-400">
+          <span>Processing fee</span>
+          <span>$0</span>
+        </div>
+        <div class="border-t border-white/10 pt-3 flex justify-between">
+          <span class="text-white font-bold">Total</span>
+          <span class="text-white font-bold text-xl">$108</span>
+        </div>
+      </div>
+      <!-- Payment Form -->
+      <div class="space-y-4 mb-6">
+        <div>
+          <label class="text-sm text-gray-400 mb-1 block">Card Number</label>
+          <input type="text" placeholder="4242 4242 4242 4242" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white text-sm outline-none focus:border-brand-500 transition-colors">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-sm text-gray-400 mb-1 block">Expiry</label>
+            <input type="text" placeholder="MM/YY" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white text-sm outline-none focus:border-brand-500 transition-colors">
+          </div>
+          <div>
+            <label class="text-sm text-gray-400 mb-1 block">CVC</label>
+            <input type="text" placeholder="123" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white text-sm outline-none focus:border-brand-500 transition-colors">
+          </div>
+        </div>
+        <div>
+          <label class="text-sm text-gray-400 mb-1 block">Email for download link</label>
+          <input type="email" placeholder="you@email.com" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white text-sm outline-none focus:border-brand-500 transition-colors">
+        </div>
+      </div>
+      <button onclick="checkout()" class="w-full py-4 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-bold rounded-xl hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-500/30">
+        🔒 Complete Purchase — $108
+      </button>
+      <div class="flex items-center justify-center gap-4 mt-4 text-xs text-gray-500">
+        <span>🔒 SSL Encrypted</span>
+        <span>⚡ Instant Download</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SUBSCRIPTIONS SECTION ============ -->
+<div id="section-subscriptions" class="section section-hidden pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <div class="text-center mb-12">
+    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs font-medium text-green-300 mb-4">
+      <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+      Save up to 40% with annual plans
+    </span>
+    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Subscription Plans</h2>
+    <p class="text-gray-400 max-w-xl mx-auto mb-6">Download high-quality images every month. Cancel anytime.</p>
+    <!-- Toggle -->
+    <div class="inline-flex items-center gap-3 p-1 rounded-full glass">
+      <button class="px-6 py-2 rounded-full text-sm font-medium text-white bg-white/10 transition-all" id="monthlyBtn" onclick="toggleBilling('monthly')">Monthly</button>
+      <button class="px-6 py-2 rounded-full text-sm font-medium text-gray-400 transition-all" id="annualBtn" onclick="toggleBilling('annual')">Annual <span class="text-green-400">-40%</span></button>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
+    <!-- Starter -->
+    <div class="glass rounded-2xl p-8">
+      <div class="text-gray-400 font-medium mb-2">Starter</div>
+      <div class="flex items-baseline gap-1 mb-4">
+        <span class="text-4xl font-bold text-white price-monthly" data-monthly="29" data-annual="17">$29</span>
+        <span class="text-gray-500">/month</span>
+      </div>
+      <p class="text-gray-400 text-sm mb-6">Great for freelancers and small projects.</p>
+      <ul class="space-y-3 mb-8 text-sm">
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          50 downloads/month
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Standard license
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Up to 2 team members
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Email support
+        </li>
+      </ul>
+      <button class="w-full py-3 glass text-white font-semibold rounded-xl hover:bg-white/10 transition-all">Start Free Trial</button>
+    </div>
+    <!-- Pro -->
+    <div class="relative glass rounded-2xl p-8 gradient-border" style="border:2px solid transparent;">
+      <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-brand-500 to-purple-500 rounded-full text-xs font-bold text-white">BEST VALUE</div>
+      <div class="text-brand-400 font-medium mb-2">Professional</div>
+      <div class="flex items-baseline gap-1 mb-4">
+        <span class="text-4xl font-bold text-white price-monthly" data-monthly="59" data-annual="35">$59</span>
+        <span class="text-gray-500">/month</span>
+      </div>
+      <p class="text-gray-400 text-sm mb-6">For growing teams and agencies.</p>
+      <ul class="space-y-3 mb-8 text-sm">
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          200 downloads/month
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Commercial license
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Up to 10 team members
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Priority support
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          AI-powered suggestions
+        </li>
+      </ul>
+      <button class="w-full py-3 bg-gradient-to-r from-brand-600 to-brand-500 text-white font-semibold rounded-xl hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-500/25">Start Free Trial</button>
+    </div>
+    <!-- Enterprise -->
+    <div class="glass rounded-2xl p-8">
+      <div class="text-purple-400 font-medium mb-2">Enterprise</div>
+      <div class="flex items-baseline gap-1 mb-4">
+        <span class="text-4xl font-bold text-white price-monthly" data-monthly="149" data-annual="89">$149</span>
+        <span class="text-gray-500">/month</span>
+      </div>
+      <p class="text-gray-400 text-sm mb-6">For large organizations with unlimited needs.</p>
+      <ul class="space-y-3 mb-8 text-sm">
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Unlimited downloads
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Extended license
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Unlimited team members
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Dedicated account manager
+        </li>
+        <li class="flex items-center gap-3 text-gray-300">
+          <svg class="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Custom API access
+        </li>
+      </ul>
+      <button class="w-full py-3 glass text-white font-semibold rounded-xl hover:bg-white/10 transition-all">Contact Sales</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADMIN DASHBOARD SECTION ============ -->
+<div id="section-admin" class="section section-hidden pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h2 class="text-2xl font-bold text-white">Admin Dashboard</h2>
+      <p class="text-gray-400 text-sm">Platform overview and analytics</p>
+    </div>
+    <select class="bg-white/5 text-gray-400 text-sm rounded-lg px-3 py-2 border border-white/10 outline-none">
+      <option>Last 7 Days</option>
+      <option>Last 30 Days</option>
+      <option>Last 90 Days</option>
+      <option>This Year</option>
+    </select>
+  </div>
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="glass rounded-xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center">
+          <svg class="w-5 h-5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <span class="text-green-400 text-xs font-medium flex items-center gap-1">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+          +18.2%
+        </span>
+      </div>
+      <div class="text-2xl font-bold text-white">$847,293</div>
+      <div class="text-gray-500 text-xs">Total Revenue</div>
+    </div>
+    <div class="glass rounded-xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+          <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </div>
+        <span class="text-green-400 text-xs font-medium flex items-center gap-1">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+          +24.5%
+        </span>
+      </div>
+      <div class="text-2xl font-bold text-white">1.2M</div>
+      <div class="text-gray-500 text-xs">Total Downloads</div>
+    </div>
+    <div class="glass rounded-xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
+          <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        </div>
+        <span class="text-green-400 text-xs font-medium flex items-center gap-1">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+          +9.7%
+        </span>
+      </div>
+      <div class="text-2xl font-bold text-white">52,847</div>
+      <div class="text-gray-500 text-xs">Total Users</div>
+    </div>
+    <div class="glass rounded-xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-lg bg-accent-500/10 flex items-center justify-center">
+          <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        </div>
+        <span class="text-green-400 text-xs font-medium flex items-center gap-1">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+          +15.3%
+        </span>
+      </div>
+      <div class="text-2xl font-bold text-white">2.1M</div>
+      <div class="text-gray-500 text-xs">Total Images</div>
+    </div>
+  </div>
+  <!-- Charts -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <div class="lg:col-span-2 glass rounded-2xl p-6">
+      <h3 class="text-white font-bold mb-4">Revenue & Downloads</h3>
+      <canvas id="revenueChart" height="200"></canvas>
+    </div>
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-white font-bold mb-4">Image Categories</h3>
+      <canvas id="categoriesChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Top Selling -->
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-white font-bold mb-4">Top Selling Images</h3>
+      <div class="space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=100" class="w-full h-full object-cover" alt=""></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-white text-sm font-medium truncate">Majestic Mountain Sunrise</div>
+            <div class="text-gray-500 text-xs">56,789 downloads</div>
+          </div>
+          <div class="text-green-400 font-bold text-sm">$4,523</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=100" class="w-full h-full object-cover" alt=""></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-white text-sm font-medium truncate">City Night Lights</div>
+            <div class="text-gray-500 text-xs">43,211 downloads</div>
+          </div>
+          <div class="text-green-400 font-bold text-sm">$3,456</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=100" class="w-full h-full object-cover" alt=""></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-white text-sm font-medium truncate">Gourmet Cuisine Shot</div>
+            <div class="text-gray-500 text-xs">38,765 downloads</div>
+          </div>
+          <div class="text-green-400 font-bold text-sm">$2,987</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=100" class="w-full h-full object-cover" alt=""></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-white text-sm font-medium truncate">Tech Circuit Board</div>
+            <div class="text-gray-500 text-xs">31,432 downloads</div>
+          </div>
+          <div class="text-green-400 font-bold text-sm">$2,514</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=100" class="w-full h-full object-cover" alt=""></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-white text-sm font-medium truncate">Modern Office Space</div>
+            <div class="text-gray-500 text-xs">28,109 downloads</div>
+          </div>
+          <div class="text-green-400 font-bold text-sm">$2,248</div>
+        </div>
+      </div>
+    </div>
+    <!-- New Signups -->
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-white font-bold mb-4">New Contributor Signups</h3>
+      <canvas id="signupsChart" height="180"></canvas>
+      <div class="mt-4 grid grid-cols-2 gap-3">
+        <div class="glass rounded-lg p-3 text-center">
+          <div class="text-lg font-bold text-white">847</div>
+          <div class="text-xs text-gray-500">This Month</div>
+        </div>
+        <div class="glass rounded-lg p-3 text-center">
+          <div class="text-lg font-bold text-white">12.4%</div>
+          <div class="text-xs text-gray-500">Growth Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="border-t border-white/5 py-12 px-4 sm:px-6 lg:px-8 mt-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/></svg>
+          </div>
+          <span class="text-lg font-bold text-white">PixelVault</span>
+        </div>
+        <p class="text-gray-500 text-sm">Premium stock photography marketplace for creators worldwide.</p>
+      </div>
+      <div>
+        <h4 class="text-white font-medium mb-3">Explore</h4>
+        <ul class="space-y-2 text-sm text-gray-500">
+          <li><a class="hover:text-white transition-colors cursor-pointer">Browse Photos</a></li>
+          <li><a class="hover:text-white transition-colors cursor-pointer">Collections</a></li>
+          <li><a class="hover:text-white transition-colors cursor-pointer">Photographers</a></li>
+          <li><a class="hover:text-white transition-colors cursor-pointer">Free Images</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-medium mb-3">Sell</h4>
+        <ul class="space-y-2 text-sm text-gray-500">
+          <li><a class="hover:text-white transition-colors cursor-pointer">Become a Contributor</a></li>
+          <li><a class="hover:text-white transition-colors cursor-pointer">Contributor License</a></li>
+          <li><a class="hover:text-white transition-colors cursor-pointer">Earnings FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-medium mb-3">Company</h4>
+        <ul class="space-y-2 text-sm text-gray-500">
+          <li><a class="hover:text-white transition-colors cursor-pointer">About Us</a></li>
+          <li><a class="hover:text-white transition-colors cursor-pointer">Blog</a></li>
+          <li><a class="hover:text-white transition-colors cursor-pointer">Careers</a></li>
+          <li><a class="hover:text-white transition-colors cursor-pointer">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="text-gray-600 text-sm">© 2024 PixelVault. All rights reserved.</p>
+      <div class="flex items-center gap-4 text-gray-500 text-sm">
+        <a class="hover:text-white transition-colors cursor-pointer">Privacy Policy</a>
+        <a class="hover:text-white transition-colors cursor-pointer">Terms of Service</a>
+        <a class="hover:text-white transition-colors cursor-pointer">Licensing</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Image data for various sections
+const imageUrls = [
+  'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600',
+  'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600',
+  'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600',
+  'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=600',
+  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600',
+  'https://images.unsplash.com/photo-1518770660439-4636190af475?w=600',
+  'https://images.unsplash.com/photo-1497366216548-37526070297c?w=600',
+  'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600',
+  'https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?w=600',
+  'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=600',
+  'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600',
+  'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600',
+  'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=600',
+  'https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=600',
+  'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=600',
+  'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=600',
+  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600',
+  'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=600',
+];
+
+const titles = [
+  'Majestic Mountain Sunrise','Foggy Forest Morning','Emerald Forest Canopy',
+  'City Night Lights','Gourmet Cuisine Shot','Tech Circuit Board',
+  'Modern Office Space','Alpine Lake Reflection','Snowy Peak Summit',
+  'Golden Hour Desert','Fresh Ingredients','Artisan Pizza Making',
+  'Urban Cityscape','Neon City Vibes','Aerial Ocean View',
+  'Tropical Waterfall','Crystal Clear Beach','Northern Lights Aurora'
+];
+const heights = [160,200,180,220,190,170,210,185,195,175,205,190,200,180,195,215,170,210];
+
+function createImageCard(index, showPrice=true) {
+  const height = heights[index % heights.length];
+  return `
+    <div class="image-card glass-light rounded-xl overflow-hidden cursor-pointer relative group" onclick="showSection('detail')" style="margin-bottom:16px;">
+      <div style="height:${height}px;overflow:hidden;">
+        <img src="${imageUrls[index % imageUrls.length]}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="" loading="lazy">
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-white text-sm font-medium truncate">${titles[index % titles.length]}</h4>
+          <button class="text-gray-400 hover:text-accent-500 transition-colors" onclick="event.stopPropagation()">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+        </div>
+        <div class="flex items-center justify-between">
+          ${showPrice ? `<span class="text-white font-bold text-sm">From $29</span>` : `<span class="text-gray-400 text-xs">6000 × 4000</span>`}
+          <button class="quick-buy px-3 py-1.5 bg-brand-500 text-white text-xs font-medium rounded-lg hover:bg-brand-400 transition-all" onclick="event.stopPropagation();addToCart()">
+            Quick Buy
+          </button>
+        </div>
+        <div class="flex gap-1 mt-2">
+          <span class="text-gray-400 text-[10px]">JPEG</span>
+          <span class="text-gray-400 text-[10px]">·</span>
+          <span class="text-gray-400 text-[10px]">24.3 MB</span>
+          <span class="text-gray-400 text-[10px]">·</span>
+          <span class="text-gray-400 text-[10px]">License from $29</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function createTrendingCard(index) {
+  return `
+    <div class="group relative h-40 rounded-xl overflow-hidden cursor-pointer" onclick="showSection('detail')">
+      <img src="${imageUrls[index % imageUrls.length]}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="" loading="lazy">
+      <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-end p-3">
+        <div>
+          <div class="text-white text-xs font-medium">${titles[index % titles.length]}</div>
+          <div class="text-gray-300 text-[10px]">${Math.floor(Math.random()*50000 + 10000)} downloads</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Populate sections
+function populateSection(id, html) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+}
+
+// Trending grid
+let trendingHTML = '';
+for (let i = 0; i < 6; i++) trendingHTML += createTrendingCard(i);
+populateSection('trendingGrid', trendingHTML);
+
+// Gallery grid
+let galleryHTML = '';
+for (let i = 0; i < 18; i++) galleryHTML += createImageCard(i);
+populateSection('galleryGrid', galleryHTML);
+
+// Search results
+let searchHTML = '';
+for (let i = 4; i < 16; i++) searchHTML += createImageCard(i);
+populateSection('searchResults', searchHTML);
+
+// Similar images
+let similarHTML = '';
+for (let i = 6; i < 11; i++) {
+  similarHTML += `
+    <div class="group relative h-36 rounded-xl overflow-hidden cursor-pointer" onclick="showSection('detail')">
+      <img src="${imageUrls[i]}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+        <div>
+          <div class="text-white text-xs font-medium">${titles[i]}</div>
+          <div class="text-brand-400 text-[10px]">From $29</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+populateSection('similarImages', similarHTML);
+
+// Profile gallery
+let profileHTML = '';
+for (let i = 0; i < 12; i++) {
+  profileHTML += `
+    <div class="group relative h-48 rounded-xl overflow-hidden cursor-pointer" onclick="showSection('detail')">
+      <img src="${imageUrls[i]}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="">
+      <div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+        <div class="flex gap-2">
+          <button class="p-2 bg-white/20 rounded-lg text-white hover:bg-white/30 transition-all" onclick="event.stopPropagation()">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button class="p-2 bg-brand-500 rounded-lg text-white hover:bg-brand-400 transition-all" onclick="event.stopPropagation();addToCart()">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+populateSection('profileGallery', profileHTML);
+
+// Section navigation
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.add('section-hidden'));
+  document.getElementById('section-' + name).classList.remove('section-hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Update nav links
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  if (name === 'home' || name === 'gallery' || name === 'pricing' || name === 'subscriptions' || name === 'upload') {
+    document.querySelectorAll('.nav-link').forEach(l => {
+      const text = l.textContent.toLowerCase();
+      if ((name === 'home' && text === 'home') || (name === 'gallery' && text === 'explore') ||
+          (name === 'pricing' && text === 'pricing') || (name === 'subscriptions' && text === 'subscriptions') ||
+          (name === 'upload' && text === 'sell')) {
+        l.classList.add('active');
+      }
+    });
+  }
+  // Init charts if admin
+  if (name === 'admin') setTimeout(initCharts, 100);
+}
+
+// Mobile menu
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('hidden');
+}
+
+// Cart
+let cartCount = 2;
+function addToCart() {
+  cartCount++;
+  document.getElementById('cartCount').textContent = cartCount;
+  // Brief animation
+  const badge = document.getElementById('cartCount');
+  badge.style.transform = 'scale(1.3)';
+  setTimeout(() => badge.style.transform = 'scale(1)', 200);
+}
+
+// Checkout
+function checkout() {
+  alert('🎉 Purchase complete! Your download links have been sent to your email.');
+}
+
+// Price update
+function updatePrice(price) {
+  document.getElementById('detailPrice').textContent = price;
+  // Update radio styling
+  document.querySelectorAll('[name="license"]').forEach(r => {
+    const label = r.closest('label');
+    if (r.checked) {
+      label.style.borderColor = 'rgba(76,110,245,0.5)';
+      label.querySelector('div:first-child div:first-child').innerHTML = '<div class="w-5 h-5 rounded-full border-2 border-brand-500 flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-brand-500"></div></div>';
+    } else {
+      label.style.borderColor = 'transparent';
+      label.querySelector('div:first-child div:first-child').innerHTML = '<div class="w-5 h-5 rounded-full border-2 border-gray-500 flex items-center justify-center"></div>';
+    }
+  });
+}
+
+// FAQ toggle
+function toggleFaq(btn) {
+  const content = btn.nextElementSibling;
+  const icon = btn.querySelector('svg');
+  content.classList.toggle('hidden');
+  icon.style.transform = content.classList.contains('hidden') ? 'rotate(0)' : 'rotate(180deg)';
+}
+
+// Subscription billing toggle
+function toggleBilling(type) {
+  const monthlyBtn = document.getElementById('monthlyBtn');
+  const annualBtn = document.getElementById('annualBtn');
+  const prices = document.querySelectorAll('.price-monthly');
+  
+  if (type === 'annual') {
+    monthlyBtn.classList.remove('bg-white/10', 'text-white');
+    monthlyBtn.classList.add('text-gray-400');
+    annualBtn.classList.add('bg-white/10', 'text-white');
+    annualBtn.classList.remove('text-gray-400');
+    prices.forEach(p => p.textContent = '$' + p.dataset.annual);
+  } else {
+    annualBtn.classList.remove('bg-white/10', 'text-white');
+    annualBtn.classList.add('text-gray-400');
+    monthlyBtn.classList.add('bg-white/10', 'text-white');
+    monthlyBtn.classList.remove('text-gray-400');
+    prices.forEach(p => p.textContent = '$' + p.dataset.monthly);
+  }
+}
+
+// Upload handler
+function handleUpload(event) {
+  if (event.target.files.length > 0) {
+    document.getElementById('uploadForm').classList.remove('hidden');
+    const zone = document.getElementById('uploadZone');
+    zone.innerHTML = `
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0"><img src="${imageUrls[0]}" class="w-full h-full object-cover" alt=""></div>
+        <div class="text-left">
+          <p class="text-white font-medium">${event.target.files.length} file(s) selected</p>
+          <p class="text-gray-400 text-sm">${event.target.files[0].name}</p>
+        </div>
+        <div class="ml-auto text-green-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// Search helper
+function searchFor(term) {
+  document.getElementById('heroSearch').value = term;
+  showSection('gallery');
+}
+
+// Charts
+let chartsInitialized = false;
+function initCharts() {
+  if (chartsInitialized) return;
+  chartsInitialized = true;
+  
+  const chartDefaults = {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666' } },
+      y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666' } }
+    }
+  };
+  
+  // Revenue chart
+  new Chart(document.getElementById('revenueChart'), {
+    type: 'line',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets: [{
+        label: 'Revenue',
+        data: [52000,61000,58000,73000,81000,76000,89000,95000,88000,102000,110000,125000],
+        borderColor: '#4c6ef5',
+        backgroundColor: 'rgba(76,110,245,0.1)',
+        fill: true,
+        tension: 0.4,
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#4c6ef5'
+      },{
+        label: 'Downloads',
+        data: [89000,95000,88000,102000,115000,108000,125000,135000,128000,145000,155000,170000],
+        borderColor: '#da77f2',
+        backgroundColor: 'rgba(218,119,242,0.1)',
+        fill: true,
+        tension: 0.4,
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#da77f2'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: true, labels: { color: '#999', usePointStyle: true, padding: 20 } } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666' } },
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666', callback: v => v >= 1000 ? (v/1000)+'K' : v } }
+      },
+      interaction: { intersect: false, mode: 'index' }
+    }
+  });
+  
+  // Categories doughnut
+  new Chart(document.getElementById('categoriesChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Nature','Urban','People','Food','Technology','Other'],
+      datasets: [{
+        data: [28,22,18,15,10,7],
+        backgroundColor: ['#4c6ef5','#da77f2','#ff6b6b','#fcc419','#51cf66','#868e96'],
+        borderWidth: 0,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: { legend: { position: 'bottom', labels: { color: '#999', padding: 12, usePointStyle: true, font: { size: 11 } } } }
+    }
+  });
+  
+  // Signups bar chart
+  new Chart(document.getElementById('signupsChart'), {
+    type: 'bar',
+    data: {
+      labels: ['W1','W2','W3','W4','W5','W6','W7','W8'],
+      datasets: [{
+        data: [180,210,195,240,225,260,235,285],
+        backgroundColor: 'rgba(76,110,245,0.5)',
+        borderColor: '#4c6ef5',
+        borderWidth: 1,
+        borderRadius: 6,
+        hoverBackgroundColor: '#4c6ef5'
+      }]
+    },
+    options: {
+      ...chartDefaults,
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#666' } },
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666' } }
+      }
+    }
+  });
+}
+
+// Tab styling for filter buttons
+document.querySelectorAll('.tab-active').forEach(tab => {
+  tab.addEventListener('click', function() {
+    this.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('tab-active'));
+    this.classList.add('tab-active');
+  });
+});
+
+// Nav scroll effect
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('mainNav');
+  if (window.scrollY > 50) {
+    nav.classList.add('shadow-lg', 'shadow-black/20');
+  } else {
+    nav.classList.remove('shadow-lg', 'shadow-black/20');
+  }
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  // Smooth section transition
+  showSection('home');
+});
+</script>
+</body>
+</html>
